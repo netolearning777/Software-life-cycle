@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE workflow PUBLIC "-//OpenSymphony Group//DTD OSWorkflow 2.8//EN" "http://www.opensymphony.com/osworkflow/workflow_2_8.dtd">
+<workflow>
+  <meta name="jira.description">Workflow for Bug issue type</meta>
+  <initial-actions>
+    <action id="1" name="Create">
+      <validators>
+        <validator name="" type="class">
+          <arg name="class.name">com.atlassian.jira.workflow.validator.PermissionValidator</arg>
+          <arg name="permission">Create Issue</arg>
+        </validator>
+      </validators>
+      <results>
+        <unconditional-result old-status="Finished" status="Open" step="1"/>
+      </results>
+    </action>
+  </initial-actions>
+  <steps>
+    <step id="1" name="Open">
+      <meta name="jira.status.id">1</meta>
+      <actions>
+        <action id="11" name="Start reproduce">
+          <results>
+            <unconditional-result old-status="Finished" status="On reproduce" step="2"/>
+          </results>
+        </action>
+      </actions>
+    </step>
+    <step id="2" name="On reproduce">
+      <meta name="jira.status.id">10001</meta>
+      <actions>
+        <action id="21" name="Return to Open">
+          <results>
+            <unconditional-result old-status="Finished" status="Open" step="1"/>
+          </results>
+        </action>
+        <action id="22" name="Finish reproduce">
+          <results>
+            <unconditional-result old-status="Finished" status="Done reproduce" step="3"/>
+          </results>
+        </action>
+      </actions>
+    </step>
+    <step id="3" name="Done reproduce">
+      <meta name="jira.status.id">10002</meta>
+      <actions>
+        <action id="31" name="Start fix">
+          <results>
+            <unconditional-result old-status="Finished" status="On fix" step="4"/>
+          </results>
+        </action>
+      </actions>
+    </step>
+    <step id="4" name="On fix">
+      <meta name="jira.status.id">10003</meta>
+      <actions>
+        <action id="41" name="Return to reproduce">
+          <results>
+            <unconditional-result old-status="Finished" status="On reproduce" step="2"/>
+          </results>
+        </action>
+        <action id="42" name="Finish fix">
+          <results>
+            <unconditional-result old-status="Finished" status="Done fix" step="5"/>
+          </results>
+        </action>
+      </actions>
+    </step>
+    <step id="5" name="Done fix">
+      <meta name="jira.status.id">10004</meta>
+      <actions>
+        <action id="51" name="Start test">
+          <results>
+            <unconditional-result old-status="Finished" status="On test" step="6"/>
+          </results>
+        </action>
+      </actions>
+    </step>
+    <step id="6" name="On test">
+      <meta name="jira.status.id">10005</meta>
+      <actions>
+        <action id="61" name="Fail test">
+          <results>
+            <unconditional-result old-status="Finished" status="On fix" step="4"/>
+          </results>
+        </action>
+        <action id="62" name="Pass test">
+          <results>
+            <unconditional-result old-status="Finished" status="Done" step="7"/>
+          </results>
+        </action>
+      </actions>
+    </step>
+    <step id="7" name="Done">
+      <meta name="jira.status.id">10006</meta>
+      <actions>
+        <action id="71" name="Close bug">
+          <results>
+            <unconditional-result old-status="Finished" status="Closed" step="8"/>
+          </results>
+        </action>
+        <action id="72" name="Reopen">
+          <results>
+            <unconditional-result old-status="Finished" status="Open" step="1"/>
+          </results>
+        </action>
+      </actions>
+    </step>
+    <step id="8" name="Closed">
+      <meta name="jira.status.id">6</meta>
+    </step>
+  </steps>
+</workflow>
